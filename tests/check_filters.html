@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SoundCloud filter check</title>
+<style>body{background:#121212;color:white;font:16px system-ui;margin:32px}li{padding:10px}</style>
+<div id="probe">
+  <div class="header__upsellWrapper left">Upsell</div>
+  <div class="l-product-banners l-inner-fullwidth">Banner</div>
+  <div class="trackMonetizationSidebarUpsell">Monetization</div>
+  <div class="quotaMeterWrapper">Quota</div>
+  <article class="sidebarModule mobileApps">App ad</article>
+  <div class="sidebarModule">Sidebar</div>
+  <div class="adBanner">Ad</div>
+  <ul id="menu"><li><a class="headerMenu__link" id="keep">Benefits</a></li></ul>
+</div>
+<h2 id="status">Waiting for filters</h2>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const li = document.createElement('li');
+  li.innerHTML = '<a class="creatorSubscriptionsButton sc-link headerMenu__link profileMenu__premium" href="https://checkout.soundcloud.com/artist?ref=t061" target="_blank"><div></div>Try Artist Pro</a>';
+  document.querySelector('#menu').prepend(li);
+  const items = [...document.querySelectorAll('#probe > :not(ul)'),li,li.firstChild];
+  const failed = items.filter(el=>getComputedStyle(el).display!=='none');
+  if(!document.querySelector('#keep').getClientRects().length) failed.push('Benefits');
+  document.querySelector('#status').textContent=failed.length?'FAIL '+failed.length:'PASS • 9 hidden elements and Benefits visible';
+});
+</script>
+
+<div id="scroll-panel" style="overflow:auto;width:240px;height:80px">
+  <div style="width:480px;height:200px">Scrollable panel</div>
+</div>
+<p id="scroll-result"></p>
+<div style="height:150vh">Scroll down to check the main view.</div>
+<p>End of scroll test</p>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const panel = document.querySelector('#scroll-panel');
+  const root = document.scrollingElement;
+  root.scrollTop = 90;
+  panel.scrollTo(60,40);
+  const hidden = el => getComputedStyle(el).scrollbarWidth === 'none' ||
+    getComputedStyle(el,'::-webkit-scrollbar').display === 'none';
+  const ok = root.scrollTop > 0 && panel.scrollTop > 0 && panel.scrollLeft > 0 &&
+    hidden(root) && hidden(panel) && panel.clientWidth === 240 && panel.clientHeight === 80;
+  document.querySelector('#scroll-result').textContent = ok
+    ? 'PASS • page and nested panel scroll with hidden scrollbars' : 'FAIL • scroll test';
+  root.scrollTop = 0;
+  panel.scrollTo(0,0);
+});
+</script>

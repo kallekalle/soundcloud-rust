@@ -335,6 +335,10 @@ unsafe fn menu(){
 unsafe extern "system" fn proc(h:H,m:u32,w:H,l:H)->H{
     match m{
         id if id==TASKBAR && id!=0=>{Shell_NotifyIconW(0,&ICON);}
+        // The native frame painter can overwrite the top six client rows
+        // after a frame change. Let Windows update activation without painting.
+        0x85=>return 0, // WM_NCPAINT
+        0x86=>return DefWindowProcW(h,m,w,H::MAX), // WM_NCACTIVATE
         0x83 if l!=0=>{ // WM_NCCALCSIZE
             // Both forms start with a RECT. Keep native resize borders on the
             // sides and bottom, and the work-area inset when maximized.

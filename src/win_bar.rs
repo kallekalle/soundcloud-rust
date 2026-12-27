@@ -105,11 +105,14 @@ pub unsafe fn layout(){
         SetWindowPos(HANDLES[i],0,right,0,w,height(WIN),0x14);
     }
 }
+pub unsafe fn restored(h:H)->bool { IsZoomed(h)==0 }
 pub unsafe fn hit(h:H,l:H)->H {
     let hit=DefWindowProcW(h,0x84,0,l);
     if hit!=1 {return hit}
     let mut p=[l as i16 as i32,(l>>16) as i16 as i32];
     ScreenToClient(h,p.as_mut_ptr());
+    // The top resize strip now lies inside the client area.
+    if restored(h) && p[1]>=0 && p[1]<px(h,6) {return 12} // HTTOP
     if p[1]<0 || p[1]>=height(h) {return 1}
     // Keep the child buttons in the client area instead of dragging over them.
     let mut bounds=Rect(0,0,0,0);

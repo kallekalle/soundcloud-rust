@@ -335,6 +335,15 @@ unsafe fn menu(){
 unsafe extern "system" fn proc(h:H,m:u32,w:H,l:H)->H{
     match m{
         id if id==TASKBAR && id!=0=>{Shell_NotifyIconW(0,&ICON);}
+        0x83 if l!=0=>{ // WM_NCCALCSIZE
+            // Both forms start with a RECT. Keep native resize borders on the
+            // sides and bottom, and the work-area inset when maximized.
+            let rect=l as *mut Rect;
+            let top=(*rect).1;
+            DefWindowProcW(h,m,w,l);
+            if win_bar::restored(h) {(*rect).1=top;}
+            return 0
+        }
         0x84=>return win_bar::hit(h,l), // WM_NCHITTEST
         0x2b=>return win_bar::draw(w,l), // WM_DRAWITEM
         0x111 if win_bar::command(w,l)=>{}
